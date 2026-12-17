@@ -22,25 +22,23 @@ CREATE TABLE stays (
 
 -- Default system date (PAWCARE_TODAY): 2026-12-20
 INSERT INTO stays (id, pet_name, owner_name, kennel_type, check_in_date, nights, total_price, status, reschedule_count, total_fee, discount, final_amount, completed_date) VALUES
-  ( 1, 'Milo',  'Nguyen Minh Anh',  'SMALL', '2026-12-25', 2,  400000, 'BOOKED',    0,     0,     0,       0, NULL),
-  ( 2, 'Bong',  'Tran Quoc Bao',    'SMALL', '2026-12-22', 3,  600000, 'BOOKED',    0,     0,     0,       0, NULL),
-  ( 3, 'Lucky', 'Le Thu Ha',        'LARGE', '2026-12-20', 2,  500000, 'BOOKED',    0,     0,     0,       0, NULL),
-  ( 4, 'Kiki',  'Pham Gia Huy',     'SMALL', '2026-12-28', 1,  200000, 'CANCELLED', 0,     0,     0,       0, NULL),
-  ( 5, 'Max',   'Do Hai Nam',       'LARGE', '2026-12-15', 2,  500000, 'COMPLETED', 0,     0,     0,  500000, '2026-12-17'),
-  ( 6, 'Su',    'Vo Lan Chi',       'SMALL', '2026-12-26', 1,  200000, 'BOOKED',    0,     0,     0,       0, NULL),
-  ( 7, 'Bi',    'Hoang Duc Anh',    'SMALL', '2026-12-26', 1,  200000, 'BOOKED',    0,     0,     0,       0, NULL),
-  ( 8, 'Na',    'Bui Thanh Mai',    'SMALL', '2026-12-26', 1,  200000, 'BOOKED',    0,     0,     0,       0, NULL),
-  ( 9, 'Xoai',  'Dang Quang Vinh',  'SMALL', '2026-12-26', 1,  200000, 'BOOKED',    0,     0,     0,       0, NULL),
-  (10, 'Tom',   'Ngo Bao Chau',     'SMALL', '2026-12-24', 2,  400000, 'BOOKED',    2, 60000,     0,       0, NULL),
-  (11, 'Mun',   'Ly Hoang Yen',     'SMALL', '2026-12-23', 1,  200000, 'BOOKED',    0,     0,     0,       0, NULL),
-  (12, 'Gau',   'Trinh Van Long',   'LARGE', '2026-12-18', 3,  750000, 'BOOKED',    0,     0,     0,       0, NULL),
-  (13, 'Coco',  'Mai Phuong Thao',  'SMALL', '2026-12-18', 1,  200000, 'BOOKED',    0,     0,     0,       0, NULL),
-  (14, 'Rex',   'Cao Minh Tri',     'LARGE', '2026-12-16', 5, 1250000, 'BOOKED',    0,     0,     0,       0, NULL),
-  (15, 'Lu',    'Phan Ngoc Han',    'SMALL', '2026-12-21', 2,  400000, 'BOOKED',    0,     0,     0,       0, NULL),
-  (16, 'Pi',    'Duong Thu Trang',  'SMALL', '2026-12-17', 2,  400000, 'BOOKED',    1, 60000,     0,       0, NULL),
-  (17, 'Ben',   'Kieu Anh Tuan',    'SMALL', '2026-12-30', 1,  200000, 'BOOKED',    0,     0,     0,       0, NULL),
-  (18, 'Mochi', 'Ha Thi Lan',       'SMALL', '2026-12-17', 2,  400000, 'COMPLETED', 1, 60000, 40000,  420000, '2026-12-19'),
-  (19, 'Bo',    'Lam Quoc Viet',    'LARGE', '2026-12-18', 1,  250000, 'COMPLETED', 0,     0,     0,  250000, '2026-12-19'),
-  (20, 'Nhim',  'To Gia Bao',       'LARGE', '2026-12-18', 2,  500000, 'BOOKED',    0,     0,     0,       0, NULL),
-  (21, 'Kem',   'Vu Hai Dang',      'SMALL', '2026-12-19', 2,  400000, 'BOOKED',    0,     0,     0,       0, NULL),
-  (22, 'Sam',   'Chu Bich Ngoc',    'LARGE', '2026-12-19', 2,  500000, 'BOOKED',    0,     0,     0,       0, NULL);
+  (1, 'Milo', 'Nguyen Minh Anh', 'SMALL', '2026-12-25', 2, 400000, 'BOOKED', 0, 0, 0, 0, NULL),
+  (2, 'Bong', 'Tran Quoc Bao', 'SMALL', '2026-12-22', 3, 600000, 'BOOKED', 0, 0, 0, 0, NULL),
+  (3, 'Lucky', 'Le Thu Ha', 'LARGE', '2026-12-20', 2, 500000, 'BOOKED', 0, 0, 0, 0, NULL),
+  (4, 'Kiki', 'Pham Gia Huy', 'SMALL', '2026-12-28', 1, 200000, 'CANCELLED', 0, 0, 0, 0, NULL),
+  (5, 'Max', 'Do Hai Nam', 'LARGE', '2026-12-15', 2, 500000, 'COMPLETED', 0, 0, 0, 500000, '2026-12-17'),
+  (6, 'Su', 'Vo Lan Chi', 'SMALL', '2026-12-26', 1, 200000, 'BOOKED', 0, 0, 0, 0, NULL),
+  (7, 'Bi', 'Hoang Duc Anh', 'SMALL', '2026-12-26', 1, 200000, 'BOOKED', 0, 0, 0, 0, NULL),
+  (8, 'Na', 'Bui Thanh Mai', 'SMALL', '2026-12-26', 1, 200000, 'BOOKED', 0, 0, 0, 0, NULL),
+  (9, 'Xoai', 'Dang Quang Vinh', 'SMALL', '2026-12-26', 1, 200000, 'BOOKED', 0, 0, 0, 0, NULL);
+
+CREATE TABLE reschedule_logs (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  stay_id BIGINT NOT NULL,
+  old_date DATE NOT NULL,
+  new_date DATE NOT NULL,
+  days_before INT NOT NULL,
+  fee INT NOT NULL,
+  created_at DATE NOT NULL,
+  CONSTRAINT fk_reschedule_logs_stay FOREIGN KEY (stay_id) REFERENCES stays(id)
+);
