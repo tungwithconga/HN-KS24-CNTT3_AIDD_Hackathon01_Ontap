@@ -1,144 +1,33 @@
 import { useEffect, useState } from "react";
-import { createStay, fetchHealth, fetchStays } from "./api/staysApi";
-
-const INITIAL_FORM = {
-  petName: "",
-  ownerName: "",
-  kennelType: "SMALL",
-  checkInDate: "2026-12-24",
-  nights: 2,
-};
-
+import { cancelStay, completeStay, createStay, fetchHealth, fetchHistory, fetchReport, fetchStays, rescheduleStay } from "./api/staysApi";
+const TODAY = "2026-12-20";
+const money = (v) => `${Number(v || 0).toLocaleString("vi-VN")} đ`;
+const initialForm = { petName: "", ownerName: "", kennelType: "SMALL", checkInDate: TODAY, nights: 2 };
 export default function App() {
-  const [today, setToday] = useState("...");
-  const [stays, setStays] = useState([]);
-  const [form, setForm] = useState(INITIAL_FORM);
-  const [statusFilter, setStatusFilter] = useState("");
-  const [banner, setBanner] = useState(null);
-
-  async function refreshList(nextStatus = statusFilter) {
-    try {
-      const [healthData, staysData] = await Promise.all([
-        fetchHealth(),
-        fetchStays({ status: nextStatus }),
-      ]);
-      setToday(healthData.today);
-      setStays(staysData.stays);
-    } catch (err) {
-      setBanner({ type: "err", text: err.message });
-    }
-  }
-
-  useEffect(() => {
-    refreshList();
-  }, []);
-
-  async function handleCreate(event) {
-    event.preventDefault();
-    try {
-      const data = await createStay({ ...form, nights: Number(form.nights) });
-      setBanner({ type: "ok", text: `Đã tạo đơn #${data.stay.id}` });
-      setForm(INITIAL_FORM);
-      await refreshList();
-    } catch (err) {
-      setBanner({ type: "err", text: err.message });
-    }
-  }
-
-  return (
-    <div>
-      <h1>PawCare - Quản lý lịch lưu trú thú cưng</h1>
-      <div className="meta">Ngày hệ thống (TODAY): {today}</div>
-
-      {banner && <div className={`banner ${banner.type}`}>{banner.text}</div>}
-
-      <div className="card">
-        <h3>Tạo đơn lưu trú mới</h3>
-        <form className="form-grid" onSubmit={handleCreate}>
-          <input
-            placeholder="Tên thú cưng"
-            value={form.petName}
-            onChange={(e) => setForm({ ...form, petName: e.target.value })}
-            required
-          />
-          <input
-            placeholder="Tên chủ nuôi"
-            value={form.ownerName}
-            onChange={(e) => setForm({ ...form, ownerName: e.target.value })}
-            required
-          />
-          <select
-            value={form.kennelType}
-            onChange={(e) => setForm({ ...form, kennelType: e.target.value })}
-          >
-            <option value="SMALL">Chuồng SMALL (200.000/đêm)</option>
-            <option value="LARGE">Chuồng LARGE (250.000/đêm)</option>
-          </select>
-          <input
-            type="date"
-            value={form.checkInDate}
-            onChange={(e) => setForm({ ...form, checkInDate: e.target.value })}
-            required
-          />
-          <input
-            type="number"
-            min="1"
-            max="30"
-            value={form.nights}
-            onChange={(e) => setForm({ ...form, nights: e.target.value })}
-            required
-          />
-          <button type="submit">Đặt lịch</button>
-        </form>
-      </div>
-
-      <div className="card">
-        <h3>Danh sách đơn lưu trú</h3>
-        <div className="filter-row">
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="">Tất cả trạng thái</option>
-            <option value="BOOKED">BOOKED</option>
-            <option value="CANCELLED">CANCELLED</option>
-            <option value="COMPLETED">COMPLETED</option>
-          </select>
-          <button type="button" onClick={() => refreshList(statusFilter)}>
-            Lọc
-          </button>
-        </div>
-
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Thú cưng</th>
-              <th>Chủ nuôi</th>
-              <th>Chuồng</th>
-              <th>Ngày nhận</th>
-              <th>Số đêm</th>
-              <th>Tổng tiền</th>
-              <th>Phí đổi</th>
-              <th>Số lần đổi</th>
-              <th>Trạng thái</th>
-            </tr>
-          </thead>
-          <tbody>
-            {stays.map((stay) => (
-              <tr key={stay.id}>
-                <td>{stay.id}</td>
-                <td>{stay.petName}</td>
-                <td>{stay.ownerName}</td>
-                <td>{stay.kennelType}</td>
-                <td>{stay.checkInDate}</td>
-                <td>{stay.nights}</td>
-                <td>{stay.totalPrice.toLocaleString("vi-VN")}</td>
-                <td>{(stay.totalFee || 0).toLocaleString("vi-VN")}</td>
-                <td>{stay.rescheduleCount || 0}</td>
-                <td>{stay.status}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
+ const [today,setToday]=useState(TODAY),[stays,setStays]=useState([]),[form,setForm]=useState(initialForm),[name,setName]=useState(""),[status,setStatus]=useState(""),[notice,setNotice]=useState(null),[reportDate,setReportDate]=useState(TODAY),[report,setReport]=useState(null),[history,setHistory]=useState(null),[newDates,setNewDates]=useState({}),[codes,setCodes]=useState({});
+ async function refresh(){try{const [h,s]=await Promise.all([fetchHealth(),fetchStays({name,status})]);setToday(h.today);setStays(s.stays);}catch(e){setNotice({type:"error",text:e.message});}}
+ useEffect(()=>{refresh();},[]);
+ async function run(action,success){try{const result=await action();setNotice({type:"success",text:success});await refresh();return result;}catch(e){setNotice({type:"error",text:e.message});}}
+ async function submitCreate(e){e.preventDefault();await run(()=>createStay({...form,nights:Number(form.nights)}),"Tạo đơn lưu trú thành công.");setForm(initialForm);}
+ async function doHistory(id){try{const data=await fetchHistory(id);setHistory({id,items:data.history});}catch(e){setNotice({type:"error",text:e.message});}}
+ async function doReport(){try{setReport(await fetchReport(reportDate));}catch(e){setNotice({type:"error",text:e.message});setReport(null);}}
+ return <main className="container">
+  <header><div><p className="eyebrow">PAWCARE CLINIC · QUẢN LÝ NỘI BỘ</p><h1>Quản lý lưu trú thú cưng</h1><p className="muted">Ngày hệ thống: <b>{today}</b></p></div><span className="pill">Backend connected</span></header>
+  {notice&&<div className={`notice ${notice.type}`}>{notice.text}<button className="plain" onClick={()=>setNotice(null)}>×</button></div>}
+  <section className="panel"><div className="section-title"><div><p className="eyebrow">01 / BOOKING</p><h2>Tạo đơn lưu trú</h2></div></div><form className="form-grid" onSubmit={submitCreate}>
+   <label>Tên thú cưng<input value={form.petName} onChange={e=>setForm({...form,petName:e.target.value})} required maxLength="100" placeholder="Ví dụ: Milo"/></label>
+   <label>Tên chủ nuôi<input value={form.ownerName} onChange={e=>setForm({...form,ownerName:e.target.value})} required maxLength="100" placeholder="Họ và tên"/></label>
+   <label>Loại chuồng<select value={form.kennelType} onChange={e=>setForm({...form,kennelType:e.target.value})}><option value="SMALL">SMALL · 200.000 đ/đêm</option><option value="LARGE">LARGE · 250.000 đ/đêm</option></select></label>
+   <label>Ngày nhận chuồng<input type="date" min={today} value={form.checkInDate} onChange={e=>setForm({...form,checkInDate:e.target.value})} required/></label>
+   <label>Số đêm<input type="number" min="1" max="30" value={form.nights} onChange={e=>setForm({...form,nights:e.target.value})} required/></label>
+   <button className="primary">+ Tạo đơn</button>
+  </form></section>
+  <section className="panel"><div className="section-title"><div><p className="eyebrow">02 / STAYS</p><h2>Danh sách đơn lưu trú</h2></div><span className="muted">{stays.length} đơn</span></div>
+   <div className="filters"><input placeholder="Tìm theo tên thú cưng..." value={name} onChange={e=>setName(e.target.value)} onKeyDown={e=>e.key==="Enter"&&refresh()}/><select value={status} onChange={e=>setStatus(e.target.value)}><option value="">Tất cả trạng thái</option><option>BOOKED</option><option>CANCELLED</option><option>COMPLETED</option></select><button onClick={refresh}>Lọc dữ liệu</button></div>
+   <div className="table-wrap"><table><thead><tr><th>ID</th><th>Thú cưng / Chủ nuôi</th><th>Chuồng</th><th>Ngày nhận</th><th>Đêm</th><th>Giá gốc</th><th>Phí đổi</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>{stays.map(s=><tr key={s.id}><td>#{s.id}</td><td><b>{s.petName}</b><small>{s.ownerName}</small></td><td>{s.kennelType}</td><td>{s.checkInDate}</td><td>{s.nights}</td><td>{money(s.totalPrice)}</td><td>{money(s.totalFee)}</td><td><span className={`status ${s.status.toLowerCase()}`}>{s.status}</span></td><td><div className="actions">{s.status==="BOOKED"&&<><button className="small" onClick={()=>run(()=>cancelStay(s.id),`Đã huỷ đơn #${s.id}.`)}>Huỷ</button><input aria-label="Ngày đổi lịch" type="date" min={today} value={newDates[s.id]||""} onChange={e=>setNewDates({...newDates,[s.id]:e.target.value})}/><button className="small" onClick={()=>run(()=>rescheduleStay(s.id,newDates[s.id]),`Đã đổi lịch đơn #${s.id}.`)} disabled={!newDates[s.id]}>Đổi</button><input aria-label="Mã ưu đãi" className="code" placeholder="PAW10" value={codes[s.id]||""} onChange={e=>setCodes({...codes,[s.id]:e.target.value})}/><button className="small" onClick={()=>run(()=>completeStay(s.id,codes[s.id]||""),`Đã hoàn tất đơn #${s.id}.`)}>Hoàn tất</button></>}<button className="small secondary" onClick={()=>doHistory(s.id)}>Lịch sử</button></div></td></tr>)}</tbody></table></div>
+  </section>
+  {history&&<section className="panel"><div className="section-title"><h2>Lịch sử đổi lịch · Đơn #{history.id}</h2><button className="secondary" onClick={()=>setHistory(null)}>Đóng</button></div>{history.items.length===0?<p className="muted">Đơn chưa có lịch sử đổi lịch.</p>:<div className="table-wrap"><table><thead><tr><th>Ngày cũ</th><th>Ngày mới</th><th>Báo trước</th><th>Phí</th><th>Ngày thực hiện</th></tr></thead><tbody>{history.items.map(x=><tr key={x.id}><td>{x.oldDate}</td><td>{x.newDate}</td><td>{x.daysBefore} ngày</td><td>{money(x.fee)}</td><td>{x.createdAt}</td></tr>)}</tbody></table></div>}</section>}
+  <section className="panel"><div className="section-title"><div><p className="eyebrow">03 / ANALYTICS</p><h2>Báo cáo công suất & doanh thu</h2></div></div><div className="filters"><label>Ngày báo cáo<input type="date" value={reportDate} onChange={e=>setReportDate(e.target.value)}/></label><button className="primary" onClick={doReport}>Xem báo cáo</button></div>{report&&<><div className="metrics"><article><small>Đơn hoàn tất</small><strong>{report.revenue.completedCount}</strong></article><article><small>Doanh thu gốc</small><strong>{money(report.revenue.totalPrice)}</strong></article><article><small>Phí đổi lịch</small><strong>{money(report.revenue.totalFee)}</strong></article><article><small>Giảm giá</small><strong>{money(report.revenue.discount)}</strong></article><article><small>Thực thu</small><strong>{money(report.revenue.finalAmount)}</strong></article></div><h3>Công suất chuồng ngày {report.date}</h3><div className="capacity">{["SMALL","LARGE"].map(type=><article key={type}><b>{type}</b><strong>{report.capacity[type].used} / {report.capacity[type].total}</strong><span>Còn trống: {report.capacity[type].available}</span><div className="bar"><i style={{width:`${report.capacity[type].used/4*100}%`}}/></div></article>)}</div></>}</section>
+  <footer>PawCare Clinic · Dữ liệu được lưu trữ trên MySQL</footer>
+ </main>;
 }

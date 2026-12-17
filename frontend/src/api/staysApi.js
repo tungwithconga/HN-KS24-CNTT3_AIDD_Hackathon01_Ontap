@@ -1,26 +1,18 @@
-async function parseResponse(res) {
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
-  }
+async function request(url, options) {
+  const response = await fetch(url, options);
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
   return data;
 }
-
-export async function fetchHealth() {
-  return parseResponse(await fetch("/api/health"));
-}
-
-export async function fetchStays({ status = "" } = {}) {
-  const query = status ? `?status=${encodeURIComponent(status)}` : "";
-  return parseResponse(await fetch(`/api/stays${query}`));
-}
-
-export async function createStay(payload) {
-  return parseResponse(
-    await fetch("/api/stays", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    })
-  );
-}
+const json = (method, body) => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+export const fetchHealth = () => request("/api/health");
+export const fetchStays = ({ name = "", status = "" } = {}) => {
+  const params = new URLSearchParams(); if (name.trim()) params.set("name", name.trim()); if (status) params.set("status", status);
+  return request(`/api/stays?${params}`);
+};
+export const createStay = (body) => request("/api/stays", json("POST", body));
+export const cancelStay = (id) => request(`/api/stays/${id}`, { method: "DELETE" });
+export const rescheduleStay = (id, newDate) => request(`/api/stays/${id}/reschedule`, json("PUT", { newDate }));
+export const fetchHistory = (id) => request(`/api/stays/${id}/history`);
+export const completeStay = (id, loyaltyCode) => request(`/api/stays/${id}/complete`, json("POST", { loyaltyCode }));
+export const fetchReport = (date) => request(`/api/stays/report?date=${encodeURIComponent(date)}`);
